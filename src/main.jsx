@@ -1,194 +1,547 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { SiGithub, SiLinkedin } from "react-icons/si";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Code2, Globe2,
-  Layers3, Mail, Menu, Moon, ShieldCheck, Smartphone, Sun, X, Zap
+  ArrowDown, ArrowUpRight, Award, BriefcaseBusiness, Database, Download,
+  GraduationCap, Mail, MapPin, Menu, Moon, Music2,
+  Clapperboard, Atom, Trophy, Sun, Zap, X, Eye, Search, ZoomIn, ZoomOut
 } from "lucide-react";
 import "./styles.css";
 
-const COMPANY = {
-  name: "Kpelleon Ltd",
-  region: "Rwanda",
-  // Replace this before launch with Kpelleon's official public business email.
-  email: "kpelleonltd8@gmail.com",
-  // Add the official registered business address before publishing.
-  address: "Gisozi, Kagara, Musezero, Gisozi, Gasabo, Kigali, Rwanda",
+const PROFILE = {
+  name: "Sam G. Brown",
+  headline: "Computer Science Student | Data Science Enthusiast | Software Developer | Technology Entrepreneur",
+  location: "Kigali, Rwanda",
+  nationality: "Liberian",
+  email: "samgbrown16@gmail.com",
+  github: "https://github.com/samgbrown16-crypto",
+  linkedin: "https://www.linkedin.com/in/sam-brown-56333739b/",
 };
 
-function Brand({ light = false }) {
-  return <NavLink to="/" className={`brand ${light ? "brand-light" : ""}`} aria-label="Kpelleon home">
-    <span className="brand-mark">K<span>.</span></span>
-    <span className="brand-name">KPELLEON</span>
-  </NavLink>;
+const navLinks = [
+  ["Home", "home"], ["About Me", "about"], ["Skills", "skills"],
+  ["Projects", "projects"], ["Education", "education"], ["Experience", "experience"],
+  ["Achievements", "achievements"], ["Research Interests", "research"], ["Contact", "contact"],
+];
+
+function Brand({ footer = false }) {
+  return (
+    <a className={`brand ${footer ? "brand-footer" : ""}`} href="#home" aria-label="Sam G. Brown, back to home">
+      <span className="brand-monogram">SB</span>
+      <span className="brand-name">SAM G. BROWN</span>
+    </a>
+  );
 }
 
 function Header({ theme, setTheme }) {
   const [open, setOpen] = useState(false);
-  const location = useLocation();
-  useEffect(() => setOpen(false), [location]);
-  const links = [["Home", "/"], ["About", "/about"], ["Services", "/services"], ["Products", "/products"], ["Contact", "/contact"]];
-  return <header className="site-header">
-    <div className="container nav-wrap">
-      <Brand />
-      <nav className={`nav-links ${open ? "nav-open" : ""}`} aria-label="Main navigation">
-        {links.map(([label, path]) => <NavLink key={path} to={path} end={path === "/"}>{label}</NavLink>)}
-        <NavLink to="/contact" className="nav-cta">Let's talk <ArrowUpRight size={15}/></NavLink>
-      </nav>
-      <div className="nav-actions">
-        <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-          {theme === "dark" ? <Sun size={18}/> : <Moon size={18}/>}
-        </button>
-        <button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button>
+  const [active, setActive] = useState("home");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id));
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    navLinks.forEach(([, id]) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => setOpen(false), [active]);
+
+  return (
+    <header className="site-header">
+      <div className="container nav-wrap">
+        <Brand />
+        <nav className={`nav-links ${open ? "nav-open" : ""}`} aria-label="Main navigation">
+          {navLinks.map(([label, id]) => (
+            <a key={id} href={`#${id}`} className={active === id ? "active" : ""} onClick={() => setOpen(false)}>{label}</a>
+          ))}
+        </nav>
+        <div className="nav-actions">
+          <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
-    </div>
-  </header>;
+    </header>
+  );
 }
 
-function Footer() {
-  return <footer className="footer">
-    <div className="container footer-top">
-      <div className="footer-brand">
-        <Brand light/>
-        <p>Thoughtful technology. Practical digital experiences. Built with purpose.</p>
-      </div>
-      <div className="footer-col"><span className="footer-label">Explore</span><NavLink to="/about">About us</NavLink><NavLink to="/services">Services</NavLink><NavLink to="/products">Products</NavLink><NavLink to="/contact">Contact</NavLink></div>
-      <div className="footer-col"><span className="footer-label">Information</span><NavLink to="/privacy">Privacy policy</NavLink><NavLink to="/terms">Terms & conditions</NavLink><NavLink to="/refunds">Refund policy</NavLink></div>
-      <div className="footer-col"><span className="footer-label">Get in touch</span><span>{COMPANY.region}</span><span>{COMPANY.address}</span><a href={COMPANY.email.startsWith("REPLACE") ? "/contact" : `mailto:${COMPANY.email}`}>Contact Kpelleon <ArrowUpRight size={13}/></a></div>
+function SectionHeading({ eyebrow, title, intro }) {
+  return (
+    <div className="section-heading">
+      <div className="eyebrow"><span />{eyebrow}</div>
+      <h2>{title}</h2>
+      {intro && <p>{intro}</p>}
     </div>
-    <div className="container footer-bottom"><span>© {new Date().getFullYear()} Kpelleon Ltd. All rights reserved.</span><span>Technology with purpose.</span></div>
-  </footer>;
+  );
 }
 
-function PageShell({ eyebrow, title, intro, children }) {
-  return <><section className="page-hero"><div className="container"><div className="eyebrow"><span/>{eyebrow}</div><h1>{title}</h1><p>{intro}</p></div></section>{children}</>;
+async function downloadCV() {
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "pt", format: "a4" });
+  const navy = [11, 23, 48];
+  const gold = [200, 164, 91];
+  let y = 58;
+
+  pdf.setFillColor(...navy);
+  pdf.rect(0, 0, 595, 118, "F");
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(25);
+  pdf.text("SAM G. BROWN", 45, 62);
+  pdf.setTextColor(...gold);
+  pdf.setFontSize(10);
+  pdf.text("COMPUTER SCIENCE STUDENT | DATA SCIENCE ENTHUSIAST", 45, 88);
+
+  const section = (title) => {
+    y += 28;
+    pdf.setTextColor(...gold);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11);
+    pdf.text(title.toUpperCase(), 45, y);
+    pdf.setDrawColor(...gold);
+    pdf.line(45, y + 7, 550, y + 7);
+    y += 18;
+  };
+  const text = (value, size = 10, bold = false) => {
+    pdf.setTextColor(25, 35, 55);
+    pdf.setFont("helvetica", bold ? "bold" : "normal");
+    pdf.setFontSize(size);
+    const lines = pdf.splitTextToSize(value, 505);
+    pdf.text(lines, 45, y);
+    y += lines.length * (size * 1.35);
+  };
+
+  y = 145;
+  section("Profile");
+  text("Liberian Computer Science student specializing in Data Science at Kigali Independent University (ULK), Rwanda. Interested in software development, artificial intelligence, machine learning and technology-driven innovation.");
+  section("Education");
+  text("Kigali Independent University (ULK), Kigali, Rwanda", 10, true);
+  text("Computer Science - Data Science focus | Third Year | Expected graduation: 2028");
+  y += 8;
+  text("BWI, Kakata, Liberia", 10, true);
+  text("Diploma in Electricity | February 2021 | Honor Roll");
+  section("Technical Skills");
+  text("JavaScript, React, HTML, CSS");
+  text("Supabase, Database fundamentals");
+  text("GitHub, Vercel, Visual Studio Code");
+  text("Computer troubleshooting, software installation and configuration, basic networking");
+  text("Learning interests: Python, Data Analysis, Machine Learning, Artificial Intelligence");
+  section("Projects");
+  text("DEYAH APP - Founder / Product Developer", 10, true);
+  text("Digital social and dating platform; development areas included authentication, profiles, messaging, database integration, application development and product planning. React, Supabase and Vercel.");
+  y += 6;
+  text("TRINOVA LABS - Founder / Project Lead", 10, true);
+  text("Technology initiative developing school-management solutions for early-learning institutions, including educational technology and digital transformation.");
+  y += 6;
+  text("LIBERIA MARITIME TRADE & PUBLIC HEALTH ANALYSIS - Data Science Project", 10, true);
+  text("Analyzed daily port activity (2019-2026) and WHO health/nutrition datasets using Python, pandas and matplotlib. Highlighted Monrovia (imports) vs. Buchanan (exports) specialization and a 2027 linear-trend forecast.");
+  section("Leadership Experience");
+  text("Founded and developed Deyah App, led TriNova Labs, and completed practical work in software development, product planning, database integration and technology entrepreneurship.");
+  section("Research Interests");
+  text("Artificial Intelligence, Machine Learning, Data Science, Data Analytics, Software Engineering, Responsible AI, Technology for African Development");
+  section("Contact");
+  text("Location: Kigali, Rwanda");
+  text("Nationality: Liberian");
+  text("GitHub: https://github.com/samgbrown16-crypto");
+  text("LinkedIn: https://www.linkedin.com/in/sam-brown-56333739b/");
+  text("Email: samgbrown16@gmail.com");
+
+  pdf.save("Sam-G-Brown-CV.pdf");
 }
 
 function Home() {
-  return <>
-    <section className="hero">
-      <div className="hero-grid"></div>
+  return (
+    <section id="home" className="hero">
+      <div className="hero-grid" />
       <div className="container hero-inner">
         <div className="hero-copy">
-          <div className="eyebrow"><span/> INDEPENDENT TECHNOLOGY COMPANY · RWANDA</div>
-          <h1>Technology that moves <em>ideas forward.</em></h1>
-          <p className="hero-lead">Kpelleon creates thoughtful digital products and software experiences that help people and businesses move with confidence.</p>
-          <div className="hero-buttons"><NavLink className="btn btn-gold" to="/services">Explore what we do <ArrowUpRight size={17}/></NavLink><NavLink className="text-link" to="/about">Get to know us <ArrowRight size={16}/></NavLink></div>
-          <div className="hero-note"><span className="note-line"></span><span>Built on curiosity. Guided by purpose.</span></div>
+          <div className="eyebrow hero-eyebrow"><span />LIBERIAN STUDENT · RWANDA</div>
+          <h1>Hello, I'm <em>Sam G. Brown.</em></h1>
+          <p className="hero-lead">Building technology, exploring data, and developing solutions for real-world challenges.</p>
+          <p className="hero-intro">I am a Liberian Computer Science student specializing in Data Science at Kigali Independent University, Rwanda. I am passionate about software development, artificial intelligence, data science and technology-driven innovation.</p>
+          <div className="hero-buttons">
+            <a className="btn btn-gold" href="#projects">Explore My Projects <ArrowUpRight size={17} /></a>
+            <button className="btn btn-ghost" onClick={downloadCV}><Download size={17} /> Download My CV</button>
+            <a className="text-link" href="#contact">Contact Me <ArrowUpRight size={15} /></a>
+          </div>
         </div>
-        <div className="hero-art" aria-label="Abstract geometric Kpelleon brand artwork">
-          <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
-          <div className="art-core"><span>K</span><i></i></div>
-          <div className="art-chip chip-top"><Zap size={15}/> IDEAS</div>
-          <div className="art-chip chip-bottom"><Layers3 size={15}/> DIGITAL</div>
-          <div className="art-caption">01 / PURPOSEFUL INNOVATION</div>
+        <div className="portrait-placeholder" role="img" aria-label="Professional photograph placeholder for Sam G. Brown">
+          <div className="portrait-frame"><span>SGB</span></div>
+          <div className="portrait-caption">PROFESSIONAL PHOTOGRAPH<br /><strong>PLACEHOLDER</strong></div>
         </div>
       </div>
-      <div className="container hero-bottom"><span>DISCOVER KPELLEON</span><ArrowDown size={16}/><span className="hero-bottom-line"></span></div>
+      <a className="hero-down" href="#about" aria-label="Scroll to About Me"><ArrowDown size={17} /> DISCOVER</a>
     </section>
-    <section className="intro-section section-pad"><div className="container intro-grid">
-      <div><div className="eyebrow"><span/> WHO WE ARE</div><h2>Good technology starts with <em>understanding.</em></h2></div>
-      <div className="intro-text"><p>Kpelleon is a technology company based in Rwanda. We focus on creating useful software, digital platforms and connected experiences shaped around real needs.</p><NavLink className="under-link" to="/about">More about Kpelleon <ArrowUpRight size={16}/></NavLink></div>
-    </div></section>
-    <section className="services-preview section-pad"><div className="container">
-      <div className="section-heading"><div><div className="eyebrow"><span/> WHAT WE DO</div><h2>Ideas into <em>digital reality.</em></h2></div><NavLink className="under-link" to="/services">All services <ArrowUpRight size={16}/></NavLink></div>
-      <div className="service-grid">
-        <article className="service-card"><div className="service-icon"><Code2/></div><span className="card-index">01</span><h3>Software development</h3><p>Purpose-built software and web experiences designed around practical requirements.</p><NavLink to="/services" aria-label="Explore software development"><ArrowUpRight/></NavLink></article>
-        <article className="service-card"><div className="service-icon"><Smartphone/></div><span className="card-index">02</span><h3>Digital products</h3><p>Digital platforms that bring services, communities and ideas together.</p><NavLink to="/products" aria-label="Explore digital products"><ArrowUpRight/></NavLink></article>
-        <article className="service-card"><div className="service-icon"><Globe2/></div><span className="card-index">03</span><h3>Digital solutions</h3><p>Technology support that helps organizations work smarter and reach further.</p><NavLink to="/contact" aria-label="Discuss a digital solution"><ArrowUpRight/></NavLink></article>
-      </div>
-    </div></section>
-    <section className="feature-band"><div className="container feature-inner"><div><div className="eyebrow eyebrow-light"><span/> OUR APPROACH</div><h2>Build with clarity.<br/><em>Grow with purpose.</em></h2></div><div className="feature-right"><p>We believe useful technology should feel clear, considered and accessible. We bring that mindset to every product and project.</p><NavLink className="btn btn-outline" to="/contact">Start a conversation <ArrowUpRight size={16}/></NavLink></div></div></section>
-    <section className="cta-section section-pad"><div className="container cta-box"><div><div className="eyebrow"><span/> HAVE AN IDEA?</div><h2>Let's make something <em>meaningful.</em></h2></div><NavLink className="btn btn-dark" to="/contact">Talk to our team <ArrowUpRight size={17}/></NavLink></div></section>
-  </>;
+  );
 }
 
 function About() {
-  return <PageShell eyebrow="ABOUT KPELLEON" title={<>Technology shaped by <em>purpose.</em></>} intro="We are a Rwanda-based technology company focused on creating useful digital products and software solutions.">
-    <section className="section-pad"><div className="container split-section"><div><div className="eyebrow"><span/> OUR STORY</div><h2>Curiosity is where progress <em>begins.</em></h2></div><div className="prose"><p>Kpelleon exists to turn ideas and practical needs into digital experiences. We work across software and digital products, with a focus on clarity, usability and responsible development.</p><p>Our work is guided by a simple belief: technology should solve meaningful problems and make everyday experiences better.</p></div></div></section>
-    <section className="values-section section-pad"><div className="container"><div className="eyebrow"><span/> WHAT GUIDES US</div><h2>Principles behind <em>the work.</em></h2><div className="values-grid">{[["01","Purpose","Start with the need. Build toward a useful outcome."],["02","Clarity","Make technology understandable, accessible and easy to use."],["03","Responsibility","Treat trust, privacy and security as essential parts of good work."],["04","Progress","Stay curious, keep learning and improve with intention."]].map(v=><article className="value-card" key={v[0]}><span>{v[0]}</span><h3>{v[1]}</h3><p>{v[2]}</p></article>)}</div></div></section>
-  </PageShell>;
+  return (
+    <section id="about" className="section-pad">
+      <div className="container split-section">
+        <div>
+          <SectionHeading eyebrow="ABOUT ME" title={<>Background, direction and <em>purpose.</em></>} />
+        </div>
+        <div className="prose">
+          <p>I am a Liberian student building my academic and professional foundation in Rwanda. My studies in Computer Science at Kigali Independent University are focused on data science, while my practical interests include software engineering and the responsible use of artificial intelligence and machine learning.</p>
+          <p>Through projects such as Deyah App and TriNova Labs, I have gained experience in product planning, application development, database integration and technology entrepreneurship. I am motivated by the opportunity to turn ideas into useful digital solutions and to apply technology to challenges affecting African communities.</p>
+          <div className="about-facts"><span><strong>Nationality</strong> Liberian</span><span><strong>Location</strong> Kigali, Rwanda</span><span><strong>Focus</strong> Data Science</span></div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
-function Services() {
-  const services = [
-    [<Code2/>,"Software & web development","Design and development of responsive websites, web applications and software tailored to defined business or user needs."],
-    [<Smartphone/>,"Digital product development","Planning and building digital platforms that make services easier to discover, access and use."],
-    [<Layers3/>,"Product design & experience","Clear user journeys, thoughtful interfaces and practical product experiences across devices."],
-    [<ShieldCheck/>,"Technology consulting","Early-stage technical guidance to help shape requirements, evaluate options and plan digital projects."]
+function Skills() {
+  const groups = [
+    ["Programming & Web", ["JavaScript", "React", "HTML", "CSS"]],
+    ["Backend & Database", ["Supabase", "Database fundamentals"]],
+    ["Development Tools", ["GitHub", "Vercel", "Visual Studio Code"]],
+    ["IT Skills", ["Computer troubleshooting", "Software installation and configuration", "Basic networking"]],
+    ["Research & Learning", ["Python", "Data Analysis", "Machine Learning", "Artificial Intelligence"]],
   ];
-  return <PageShell eyebrow="OUR SERVICES" title={<>Practical solutions. <em>Thoughtful execution.</em></>} intro="We bring ideas, technology and user needs together to create digital experiences with a clear purpose.">
-    <section className="section-pad"><div className="container service-list">{services.map((s,i)=><article className="service-row" key={i}><div className="service-row-icon">{s[0]}</div><span className="row-number">0{i+1}</span><div><h3>{s[1]}</h3><p>{s[2]}</p></div><ArrowUpRight className="row-arrow"/></article>)}</div></section>
-    <section className="feature-band"><div className="container feature-inner"><div><div className="eyebrow eyebrow-light"><span/> THE RIGHT START</div><h2>Every good project<br/><em>starts with a conversation.</em></h2></div><div className="feature-right"><p>Tell us what you are trying to achieve. We can explore the requirements and identify a sensible next step.</p><NavLink className="btn btn-outline" to="/contact">Discuss a project <ArrowUpRight size={16}/></NavLink></div></div></section>
-  </PageShell>;
+  return (
+    <section id="skills" className="section-pad surface-alt">
+      <div className="container">
+        <SectionHeading eyebrow="TECHNICAL SKILLS" title={<>Tools for building, learning and <em>solving.</em></>} />
+        <div className="skills-grid">
+          {groups.map(([title, items]) => (
+            <article className="skill-card" key={title}>
+              <h3>{title}</h3>
+              <div>{items.map((item) => <span key={item}>{item}</span>)}</div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
-function Products() {
-  return <PageShell eyebrow="OUR PRODUCTS" title={<>Digital experiences made <em>to connect.</em></>} intro="Kpelleon develops and operates digital products designed to serve real people and practical needs." />;
+function Projects() {
+  const projects = [
+    {
+      name: "LIBERIA MARITIME TRADE & PUBLIC HEALTH ANALYSIS",
+      role: "Data Science Project",
+      url: "https://github.com/samgbrown16-crypto/liberia-portfolio",
+      image: "/images/port_trade_comparison.png",
+      description:
+        "End-to-end data science portfolio project analyzing Liberia's daily port activity (2019-2026) alongside World Health Organization (WHO) public health and nutrition indicators.",
+      areas: [
+        "Port specialization (Monrovia imports vs. Buchanan exports)",
+        "Annual port calls growth (341 in 2019 to 561 in 2026)",
+        "2027 linear-trend forecast (+33.15 calls/year)",
+        "WHO TB incidence vs. treatment coverage (2000-2025)",
+        "Automated data visualization & summary exports",
+      ],
+      tech: ["Python", "pandas", "matplotlib", "Data Analysis"],
+      mark: "LP",
+    },
+    {
+      name: "DEYAH APP", role: "Founder / Product Developer", url: "https://deyah.app",
+      description: "Deyah is a digital social and dating platform that I founded and worked on developing.",
+      areas: ["User authentication", "User profiles", "Messaging", "Database integration", "Application development", "Product planning"],
+      tech: ["React", "Supabase", "Vercel"], mark: "DY",
+    },
+    {
+      name: "TRINOVA LABS", role: "Founder / Project Lead", url: "https://trinova-labs.vercel.app",
+      description: "TriNova Labs is a technology initiative focused on developing school-management solutions for early-learning institutions.",
+      areas: ["Educational technology", "School-management software", "Product development", "Digital transformation", "Technology entrepreneurship"],
+      tech: ["Product development", "Educational technology"], mark: "TL",
+    },
+  ];
+  return (
+    <section id="projects" className="section-pad">
+      <div className="container">
+        <SectionHeading eyebrow="PROJECTS & ENTREPRENEURSHIP" title={<>Selected work and <em>initiatives.</em></>} />
+        <div className="project-grid">
+          {projects.map((project) => (
+            <article className="project-card" key={project.name}>
+              <div className="project-visual">
+                {project.image ? (
+                  <img src={project.image} alt={`${project.name} chart`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : (
+                  <>
+                    <span>{project.mark}</span>
+                    <small>PROJECT SCREENSHOT PLACEHOLDER</small>
+                  </>
+                )}
+              </div>
+              <div className="project-content">
+                <div className="project-meta"><span>{project.role}</span><a href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name}`}><ArrowUpRight /></a></div>
+                <h3>{project.name}</h3>
+                <p>{project.description}</p>
+                <ul>{project.areas.map((area) => <li key={area}>{area}</li>)}</ul>
+                <div className="tech-list">{project.tech.map((tech) => <span key={tech}>{tech}</span>)}</div>
+                <a className="under-link" href={project.url} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={15} /></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Education() {
+  return (
+    <section id="education" className="section-pad surface-alt">
+      <div className="container">
+        <SectionHeading eyebrow="EDUCATION" title={<>Academic foundation and <em>learning.</em></>} />
+        <div className="timeline">
+          <article><div className="timeline-icon"><GraduationCap /></div><div><span className="timeline-date">CURRENT · EXPECTED 2028</span><h3>Kigali Independent University (ULK)</h3><p className="timeline-place">Kigali, Rwanda</p><p>Computer Science — Data Science focus.<br />Current level: Third Year.</p></div></article>
+          <article><div className="timeline-icon"><Award /></div><div><span className="timeline-date">FEBRUARY 2021</span><h3>BWI, Kakata</h3><p className="timeline-place">Liberia</p><p>Diploma in Electricity.<br />Achievement: Honor Roll.</p></div></article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  const items = [
+    ["Deyah App", "Founder / Product Developer", "Contributed to authentication, profiles, messaging, database integration, application development and product planning."],
+    ["TriNova Labs", "Founder / Project Lead", "Led a technology initiative focused on school-management solutions for early-learning institutions."],
+    ["Software Development", "Practical experience", "Built web application skills through React, Supabase, database fundamentals and Vercel deployment."],
+    ["Technology Entrepreneurship", "Product and project leadership", "Applied product planning and digital transformation thinking while developing practical technology initiatives."],
+  ];
+  return (
+    <section id="experience" className="section-pad">
+      <div className="container">
+        <SectionHeading eyebrow="EXPERIENCE & LEADERSHIP" title={<>Project experience, not <em>formal employment.</em></>} />
+        <div className="experience-grid">
+          {items.map(([title, role, text]) => (
+            <article className="experience-card" key={title}><BriefcaseBusiness /><span>{role}</span><h3>{title}</h3><p>{text}</p></article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CertificateViewer({ certificate, onClose }) {
+  const [zoom, setZoom] = useState(100);
+  useEffect(() => {
+    if (!certificate) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [certificate, onClose]);
+  if (!certificate) return null;
+  return (
+    <div className="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="certificate-modal-shell">
+        <div className="certificate-modal-header">
+          <div><span>CERTIFICATE PREVIEW</span><h2 id="certificate-modal-title">{certificate.title}</h2></div>
+          <div className="certificate-modal-actions">
+            <button type="button" onClick={() => setZoom((value) => Math.max(70, value - 10))} aria-label="Zoom out"><ZoomOut /></button>
+            <span>{zoom}%</span>
+            <button type="button" onClick={() => setZoom((value) => Math.min(180, value + 10))} aria-label="Zoom in"><ZoomIn /></button>
+            <button className="certificate-modal-close" type="button" onClick={onClose} aria-label="Close certificate preview"><X /></button>
+          </div>
+        </div>
+        <div className="certificate-modal-body">
+          <iframe
+            src={`${certificate.file}#toolbar=0&navpanes=0&scrollbar=0`}
+            title={certificate.title}
+            style={{ transform: `scale(${zoom / 100})` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Achievements() {
+  const certificates = [
+    { title: "AI for Business Professionals", organization: "HP LIFE | HP Foundation", date: "July 8, 2026", category: "Artificial Intelligence", file: "/certificates/ai-for-business-professionals.pdf", description: "Focused on AI in business, standalone and integrated AI tools, effective prompting, ethical use and supporting professional growth." },
+    { title: "Introduction to Human Resource Management in Humanitarian Contexts", organization: "Save the Children", date: "October 7, 2026", category: "Humanitarian & International Development", file: "/certificates/human-resource-management-humanitarian-contexts.pdf", description: "Training on human resource management principles and practice within humanitarian contexts." },
+    { title: "Project Management Essentials Certificate", organization: "Cornerstone OnDemand Foundation", date: "November 20, 2026", category: "Project Management & Leadership", file: "/certificates/project-management-essentials.pdf", description: "Course completion covering essential foundations and practices in project management." },
+    { title: "Customer Relationship Management", organization: "HP LIFE | HP Foundation", date: "July 14, 2026", category: "Project Management & Leadership", file: "/certificates/customer-relationship-management.pdf", description: "Developed skills for understanding existing customers, customer buying habits and customer relationship management strategy." },
+    { title: "Data Analytics Essentials", organization: "Cisco Networking Academy", date: "August 6, 2026", category: "Data Science & Analytics", file: "/certificates/cisco-data-analytics-essentials.pdf", description: "Covered the data analytics process, data acquisition, data transformation, analysis, statistical techniques, SQL, Tableau and project portfolio presentation." },
+    { title: "Effective Leadership", organization: "HP LIFE | HP Foundation", date: "July 29, 2026", category: "Project Management & Leadership", file: "/certificates/effective-leadership.pdf", description: "Covered leadership approaches, leveraging leadership strategies and the role of ethics in effective leadership." },
+    { title: "Environmental, Social and Governance (ESG) Standards and Practices for Islamic Financial Institutions", organization: "UNDP", date: "October 7, 2026", category: "Sustainability & Environment", file: "/certificates/undp-esg-islamic-financial-institutions.pdf", description: "Advanced training on ESG standards and practices within Islamic financial institutions." },
+    { title: "Introduction to Cybersecurity Awareness", organization: "HP LIFE | HP Foundation", date: "July 29, 2026", category: "Technology & Cybersecurity", file: "/certificates/introduction-to-cybersecurity-awareness.pdf", description: "Introduced common cybersecurity threats and basic methods for protecting online data and information." },
+    { title: "Introduction to Monitoring and Evaluation", organization: "International Rescue Committee (IRC)", date: "October 8, 2026", category: "Monitoring & Evaluation", file: "/certificates/introduction-to-monitoring-and-evaluation.pdf", description: "Short course completion in the foundations of monitoring and evaluation." },
+    { title: "Leadership Essentials Certificate", organization: "Cornerstone OnDemand Foundation", date: "October 9, 2026", category: "Project Management & Leadership", file: "/certificates/leadership-essentials.pdf", description: "Course completion covering essential leadership knowledge and professional leadership practices." },
+    { title: "Basic and Advanced Solar Photovoltaic Systems", organization: "Mercy Corps, Booker Washington Institute and Light Up Liberia", date: "2026", category: "Electrical Engineering & Renewable Energy", file: "/certificates/mercy-corps-solar-photovoltaic-systems.pdf", description: "Certificate of achievement for successful completion and passing grade in basic and advanced solar photovoltaic systems training." },
+    { title: "The Art of Sales: Fundamentals of Selling", organization: "HP LIFE | HP Foundation", date: "July 9, 2026", category: "Project Management & Leadership", file: "/certificates/art-of-sales-fundamentals-of-selling.pdf", description: "Covered sales fundamentals, understanding potential customers' buying habits and creating an elevator speech." },
+    { title: "Use of the IPCC Inventory Software", organization: "ICAT | Initiative for Climate Action Transparency", date: "October 7, 2026", category: "Sustainability & Environment", file: "/certificates/icat-ipcc-inventory-software.pdf", description: "Completed ICAT e-learning on using the IPCC Inventory Software." },
+    { title: "Nature-based Performance Bonds: The Next Vista of Nature and Climate Financing", organization: "UNDP", date: "October 8, 2026", category: "Sustainability & Environment", file: "/certificates/undp-nature-performance-bonds.pdf", description: "Completed training on nature-based performance bonds and nature and climate financing." },
+  ];
+  const categories = ["All", "Data Science & Analytics", "Artificial Intelligence", "Technology & Cybersecurity", "Project Management & Leadership", "Monitoring & Evaluation", "Humanitarian & International Development", "Sustainability & Environment", "Electrical Engineering & Renewable Energy"];
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(null);
+  const visibleCertificates = certificates.filter((certificate) => {
+    const matchesCategory = category === "All" || certificate.category === category;
+    const searchable = `${certificate.title} ${certificate.organization} ${certificate.description} ${certificate.category}`.toLowerCase();
+    return matchesCategory && searchable.includes(query.trim().toLowerCase());
+  });
+  const awards = [
+    { title: "Global Logic and Reasoning Competition 2026", detail: "Qualification Round Participation · September 21, 2026", organization: "Global Logic and Reasoning Competition", file: "/certificates/global-logic-reasoning-competition-2026.pdf" },
+    { title: "Best Coach Award", detail: "Strategic Impact Committee, Liberia", organization: "Strategic Impact Committee", file: "/certificates/best-coach-award-2021.pdf" },
+    { title: "Honor Roll Certificate", detail: "BWI, Kakata · Diploma in Electricity · February 2021", organization: "Booker Washington Institute", file: "/certificates/bwi-diploma-in-electricity.pdf" },
+  ];
+  return (
+    <section id="achievements" className="section-pad navy-band">
+      <div className="container">
+        <SectionHeading eyebrow="CERTIFICATIONS & ACHIEVEMENTS" title={<>Certifications & <em>Professional Development</em></>} />
+        <p className="certifications-intro">A collection of professional certifications and training programs reflecting my continuous learning in data science, artificial intelligence, technology, leadership, project management and sustainable development.</p>
+        <div className="certificate-controls">
+          <div className="certificate-search"><Search /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search certificates" aria-label="Search certificates" /></div>
+          <div className="certificate-filters" aria-label="Certificate categories">
+            {categories.map((item) => <button type="button" key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}
+          </div>
+        </div>
+        <div className="certificate-grid">
+          {visibleCertificates.map((certificate) => (
+            <article className="certificate-card" key={certificate.title}>
+              <div className="certificate-card-top"><span>{certificate.category}</span><Eye /></div>
+              <h3>{certificate.title}</h3>
+              <p className="certificate-organization">{certificate.organization}</p>
+              <time>{certificate.date}</time>
+              <p className="certificate-description">{certificate.description}</p>
+              <button type="button" className="certificate-view-button" onClick={() => setSelected(certificate)}>View Certificate <ArrowUpRight /></button>
+            </article>
+          ))}
+        </div>
+        {visibleCertificates.length === 0 && <p className="certificate-empty">No certificates match your search.</p>}
+        <div className="awards-divider"><span>Awards & Achievements</span></div>
+        <div className="award-grid">
+          {awards.map((award) => (
+            <article className="award-card" key={award.title}>
+              <Trophy />
+              <span>{award.organization}</span>
+              <h3>{award.title}</h3>
+              <p>{award.detail}</p>
+              {award.file && <button type="button" className="certificate-view-button" onClick={() => setSelected({ title: award.title, file: award.file })}>View Supporting Document <ArrowUpRight /></button>}
+            </article>
+          ))}
+        </div>
+        <CertificateViewer certificate={selected} onClose={() => setSelected(null)} />
+      </div>
+    </section>
+  );
+}
+
+function Research() {
+  const interests = ["Artificial Intelligence", "Machine Learning", "Data Science", "Data Analytics", "Software Engineering", "Responsible AI", "Technology for African Development"];
+  return (
+    <section id="research" className="section-pad surface-alt">
+      <div className="container research-layout">
+        <div><SectionHeading eyebrow="RESEARCH INTERESTS" title={<>Areas of curiosity and <em>future study.</em></>} /><p className="research-intro">I am interested in understanding how intelligent systems, reliable software and well-managed data can support responsible innovation across education, public services and African development.</p></div>
+        <div className="interest-list">{interests.map((item, index) => <article key={item}><span>0{index + 1}</span><h3>{item}</h3></article>)}</div>
+      </div>
+    </section>
+  );
+}
+
+function PersonalInterests() {
+  const interests = [
+    { label: "Music", icon: <Music2 /> },
+    { label: "Football", icon: <Trophy /> },
+    { label: "Movies", icon: <Clapperboard /> },
+    { label: "Science & Technology", icon: <Atom /> },
+    { label: "Electrical Systems & Electricity", icon: <Zap /> },
+    { label: "Data Science & Innovation", icon: <Database /> },
+  ];
+  return (
+    <section id="personal-interests" className="section-pad">
+      <div className="container personal-interests-layout">
+        <div>
+          <SectionHeading
+            eyebrow="INTERESTS"
+            title={<>Interests & <em>Personal Interests</em></>}
+          />
+          <p className="personal-interests-copy">
+            I enjoy listening to music, watching football, and exploring movies. I have a strong interest in science and technology, especially understanding how things work and applying scientific knowledge to real-world problems. I particularly enjoy working on science-related projects, including <strong>electrical systems, electricity, data science, and technology innovation</strong>. I'm always curious, eager to learn, and interested in exploring new ideas that connect science and technology.
+          </p>
+        </div>
+        <div className="personal-interest-grid">
+          {interests.map(({ label, icon }) => (
+            <article className="personal-interest-card" key={label}>
+              <div className="personal-interest-icon">{icon}</div>
+              <h3>{label}</h3>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function Contact() {
-  const [sent, setSent] = useState(false);
-  function submit(e) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const subject = encodeURIComponent(`Website enquiry from ${data.get("name")}`);
-    const body = encodeURIComponent(`Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`);
-    if (COMPANY.email.startsWith("REPLACE")) { alert("Please add Kpelleon's official email in src/main.jsx before using the contact form."); return; }
-    window.location.href = `mailto:${COMPANY.email}?subject=${subject}&body=${body}`;
-    setSent(true);
+  const [status, setStatus] = useState("");
+  function submit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = form.get("name");
+    const senderEmail = form.get("email");
+    const subject = encodeURIComponent(form.get("subject"));
+    const message = encodeURIComponent(`From: ${name} <${senderEmail}>\n\n${form.get("message")}`);
+    setStatus("Opening your email application...");
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${message}`;
   }
-  return <PageShell eyebrow="CONTACT" title={<>Let's start a <em>conversation.</em></>} intro="Have a project, a question or an idea to explore? We'd be glad to hear from you.">
-    <section className="section-pad"><div className="container contact-grid">
-      <div className="contact-info"><div className="eyebrow"><span/> GET IN TOUCH</div><h2>Good things begin with <em>a hello.</em></h2><p>Reach out to discuss a project, learn more about our work or explore a potential collaboration.</p><div className="contact-detail"><Mail/><div><span>Email</span><strong>{COMPANY.email.startsWith("REPLACE") ? "Add official company email" : COMPANY.email}</strong></div></div><div className="contact-detail"><Globe2/><div><span>Location</span><strong>{COMPANY.region}</strong></div></div></div>
-      <form className="contact-form" onSubmit={submit}><label>Your name<input name="name" required placeholder="Full name"/></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"/></label><label>How can we help?<textarea name="message" rows="5" required placeholder="Tell us a little about your enquiry..."/></label><button className="btn btn-dark" type="submit">Send enquiry <ArrowUpRight size={16}/></button>{sent && <p className="form-note">Your email application should now open with your enquiry.</p>}<p className="form-note">This frontend form opens your email application. It does not store or transmit form submissions to a server.</p></form>
-    </div></section>
-  </PageShell>;
+  return (
+    <section id="contact" className="section-pad">
+      <div className="container contact-grid">
+        <div className="contact-info">
+          <SectionHeading eyebrow="CONTACT" title={<>Start a <em>conversation.</em></>} />
+          <p>For internships, research opportunities, scholarships, professional collaboration or project conversations.</p>
+          <div className="contact-details">
+            <a href={`mailto:${PROFILE.email}`}><Mail /><span><small>Email</small>{PROFILE.email}</span></a>
+            <a href={PROFILE.github} target="_blank" rel="noreferrer"><SiGithub /><span><small>GitHub</small>samgbrown16-crypto</span></a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer"><SiLinkedin /><span><small>LinkedIn</small>Sam Brown</span></a>
+            <div><MapPin /><span><small>Location</small>{PROFILE.location}</span></div>
+          </div>
+        </div>
+        <form className="contact-form" onSubmit={submit}>
+          <label>Your name<input name="name" required placeholder="Full name" /></label>
+          <label>Email address<input name="email" type="email" required placeholder="you@example.com" /></label>
+          <label>Subject<input name="subject" required placeholder="Opportunity or enquiry" /></label>
+          <label>Message<textarea name="message" required rows="5" placeholder="Write your message..." /></label>
+          <button className="btn btn-dark" type="submit">Send Message <ArrowUpRight size={16} /></button>
+          {status && <p className="form-status" role="status">{status}</p>}
+          <p className="form-note">Submitting opens your email application with the completed message. No form data is stored on this website.</p>
+        </form>
+      </div>
+    </section>
+  );
 }
 
-const legal = {
-  privacy: ["PRIVACY POLICY","Privacy matters.","This page is a starter policy for Kpelleon's corporate website. Replace this draft with a policy reviewed for your actual data practices before publishing."],
-  terms: ["TERMS & CONDITIONS","Clear terms. Clear expectations.","These starter terms describe general use of the Kpelleon website. They should be reviewed and adapted to your business before the site goes live."],
-  refunds: ["REFUND POLICY","Fairness and transparency.","This draft is a starting point. Publish only a policy that matches the products, services, payment arrangements and applicable consumer-protection requirements of Kpelleon."]
-};
-function Legal({ type }) {
-  const [eyebrow,title,intro] = legal[type];
-  return <PageShell eyebrow={eyebrow} title={<>{title}</>} intro={intro}>
-    <section className="section-pad"><div className="container legal-content">
-      {type === "privacy" ? <>
-        <h2>1. About this policy</h2><p>Kpelleon Ltd (“Kpelleon”, “we”, “our” or “us”) is a technology company based in Rwanda. This policy explains how information may be handled when you visit this website or contact us.</p>
-        <h2>2. Information you provide</h2><p>If you contact us, you may provide your name, email address and the contents of your message. The contact form on this starter website uses your device's email application and does not submit information to a Kpelleon server.</p>
-        <h2>3. Website information</h2><p>Our hosting provider or website infrastructure may process technical information such as browser type, device information, IP address and access logs for security and service operation. Confirm the actual hosting and analytics configuration before launch.</p>
-        <h2>4. How information is used</h2><p>Information may be used to respond to enquiries, communicate about requested services, maintain website security and meet legal obligations.</p>
-        <h2>5. Sharing and international transfers</h2><p>Do not add analytics, advertising or third-party embeds without updating this policy. If personal data is processed by service providers or transferred internationally, explain the actual providers, purposes and safeguards here.</p>
-        <h2>6. Your rights and contact</h2><p>Depending on applicable law, you may have rights to access, correct, delete or object to certain uses of your personal data. Contact Kpelleon using the official contact details published on this website.</p>
-        <h2>7. Updates</h2><p>We may update this policy when our services or legal obligations change. The current version will be published on this page.</p>
-      </> : type === "terms" ? <>
-        <h2>1. Website use</h2><p>This website provides general information about Kpelleon and its services. You agree to use it lawfully and not to interfere with its operation or security.</p>
-        <h2>2. Intellectual property</h2><p>Unless stated otherwise, website text, branding, graphics and design are owned by or used with permission by Kpelleon. You may not reproduce them commercially without prior written permission.</p>
-        <h2>3. Product information</h2><p>Descriptions of products and services are general information and may change. Specific services are subject to separate written agreements where applicable.</p>
-        <h2>4. Third-party websites</h2><p>Links to third-party websites are provided for convenience. Kpelleon does not control and is not responsible for their content or privacy practices.</p>
-        <h2>5. Disclaimers and liability</h2><p>We aim to keep website information accurate and available, but do not guarantee uninterrupted access or that all information is error-free. Nothing in these terms excludes liability where exclusion is not permitted by law.</p>
-        <h2>6. Contact and changes</h2><p>Questions about these terms may be sent through the contact details on this website. We may update these terms from time to time.</p>
-      </> : <>
-        <h2>1. Scope</h2><p>This policy applies to paid products or services sold directly by Kpelleon Ltd only where Kpelleon Ltd has expressly offered them. Product-specific terms may apply.</p>
-        <h2>2. Cancellations</h2><p>Customers should submit cancellation requests using the support channel provided at the time of purchase. Any applicable notice periods or effects on ongoing services should be stated in the relevant order or service agreement.</p>
-        <h2>3. Refund eligibility</h2><p>Refund eligibility depends on the product or service purchased, the reason for the request, the applicable agreement and mandatory consumer-protection law. Do not assume that all purchases are refundable or non-refundable.</p>
-        <h2>4. How to request a refund</h2><p>Contact Kpelleon using the official support details shown at checkout or on this website. Include your order reference, purchase date and a brief explanation. Do not send full card numbers or passwords.</p>
-        <h2>5. Processing</h2><p>Approved refunds are returned using the original payment method where possible. Processing times may depend on the payment provider and financial institution and should be confirmed for each payment method.</p>
-        <h2>6. Statutory rights</h2><p>This policy does not limit any rights that customers have under applicable law.</p>
-      </>}
-      <div className="draft-warning"><ShieldCheck/><p><strong>Before publishing:</strong> This is starter website copy, not legal advice or a confirmation of Kpelleon's actual compliance. Have the final wording checked against Kpelleon's real operations and applicable Rwandan requirements.</p></div>
-    </div></section>
-  </PageShell>;
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container footer-top">
+        <div><Brand footer /><p>Computer Science student, software developer and technology entrepreneur based in Kigali, Rwanda.</p></div>
+        <div className="footer-links">{navLinks.slice(0, 5).map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</div>
+        <div className="footer-links">{navLinks.slice(5).map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</div>
+        <div className="footer-social"><a href={PROFILE.github} target="_blank" rel="noreferrer"><SiGithub size={18} /> GitHub</a><a href={PROFILE.linkedin} target="_blank" rel="noreferrer"><SiLinkedin size={18} /> LinkedIn</a></div>
+      </div>
+      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Sam G. Brown</span><span>Kigali, Rwanda · Liberia</span></div>
+    </footer>
+  );
 }
 
 function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem("kpelleon-theme") || "dark");
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("kpelleon-theme", theme); }, [theme]);
-  return <BrowserRouter><Header theme={theme} setTheme={setTheme}/><main>
-    <Routes><Route path="/" element={<Home/>}/><Route path="/about" element={<About/>}/><Route path="/services" element={<Services/>}/><Route path="/products" element={<Products/>}/><Route path="/contact" element={<Contact/>}/><Route path="/privacy" element={<Legal type="privacy"/>}/><Route path="/terms" element={<Legal type="terms"/>}/><Route path="/refunds" element={<Legal type="refunds"/>}/><Route path="*" element={<PageShell eyebrow="NOT FOUND" title={<>Page not <em>found.</em></>} intro="The page you are looking for may have moved or no longer exists."><section className="section-pad container"><NavLink className="btn btn-dark" to="/">Back to home <ArrowRight size={16}/></NavLink></section></PageShell>}/></Routes>
-  </main><Footer/></BrowserRouter>;
+  const [theme, setTheme] = useState(() => localStorage.getItem("portfolio-theme") || "light");
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+  return <><Header theme={theme} setTheme={setTheme} /><main><Home /><About /><Skills /><Projects /><Education /><Experience /><Achievements /><Research /><PersonalInterests /><Contact /></main><Footer /></>;
 }
 
-createRoot(document.getElementById("root")).render(<React.StrictMode><App/></React.StrictMode>);
+createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+
