@@ -1,13 +1,14 @@
-# Kpelleon Ltd corporate website (frontend only)
+# Sam G. Brown | Personal Portfolio
 
-A responsive React + Vite corporate website using a premium navy, white and gold visual identity, with a dark/light theme toggle.
+A responsive React + Vite personal portfolio using a navy, white and subtle gold visual identity.
 
 ## Included
-- Home, About, Services, Products and Contact pages
-- Privacy Policy, Terms & Conditions and Refund Policy starter pages
-- Responsive mobile navigation
-- Dark/light theme toggle (preference stored in browser localStorage)
-- Contact form that opens the visitor's email application using `mailto:` (no backend)
+- All portfolio sections from Home through Contact
+- Responsive desktop and mobile navigation
+- Light and dark themes
+- Downloadable PDF CV generated in the browser
+- Deyah App and TriNova Labs project links
+- Accessible form validation and project placeholders
 
 ## Run locally
 1. Install Node.js (LTS).
@@ -21,10 +22,6 @@ A responsive React + Vite corporate website using a premium navy, white and gold
 Run `npm run build`. The production site is generated in `dist/`.
 
 ## Before publishing — important
-Edit `src/main.jsx` and update the `COMPANY` object:
-- Replace `REPLACE_WITH_COMPANY_EMAIL` with Kpelleon's real public business email.
-- Replace the business address placeholder with the official address Kpelleon is authorized to publish.
+Replace the professional photograph placeholder with an approved personal photograph if available.
 
-Review all company descriptions and legal policy pages. The Privacy Policy, Terms & Conditions and Refund Policy are starter drafts, not legal advice or a statement that Kpelleon is compliant. Adapt them to actual data processing, payment terms, refund practices and applicable law. Do not submit draft policies to a payment provider as final policies without reviewing them.
-
-This is a frontend-only project. It has no database, authentication, server API or form-submission backend. The contact form uses `mailto:` and will not store enquiries.
+The achievements section distinguishes the verified Honor Roll achievement from editable placeholders. The contact form opens the visitor's email application with the message and does not store enquiries.
