@@ -224,7 +224,110 @@ function Skills() {
   );
 }
 
+function ProjectReportModal({ project, onClose }) {
+  useEffect(() => {
+    if (!project) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [project, onClose]);
+
+  if (!project || !project.report) return null;
+  const { summary, highlights, auditRows, image } = project.report;
+
+  return (
+    <div
+      className="certificate-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-report-title"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="certificate-modal-shell" style={{ maxWidth: "860px", maxHeight: "90vh", overflowY: "auto" }}>
+        <div className="certificate-modal-header">
+          <div>
+            <span>IN-SITE DATA REPORT</span>
+            <h2 id="project-report-title">{project.name}</h2>
+          </div>
+          <div className="certificate-modal-actions">
+            <button
+              className="certificate-modal-close"
+              type="button"
+              onClick={onClose}
+              aria-label="Close project report"
+            >
+              <X />
+            </button>
+          </div>
+        </div>
+
+        <div style={{ padding: "1.5rem", display: "grid", gap: "1.25rem" }}>
+          <p style={{ margin: 0, lineHeight: 1.65 }}>{summary}</p>
+
+          {image && (
+            <div style={{ borderRadius: "10px", overflow: "hidden", border: "1px solid rgba(200,164,91,0.28)" }}>
+              <img src={image} alt={`${project.name} chart`} style={{ width: "100%", display: "block" }} />
+            </div>
+          )}
+
+          <div>
+            <h3 style={{ marginBottom: "0.5rem" }}>Key Findings</h3>
+            <ul style={{ margin: 0, paddingLeft: "1.25rem", lineHeight: 1.7 }}>
+              {highlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          {auditRows && (
+            <div style={{ overflowX: "auto" }}>
+              <h3 style={{ marginBottom: "0.5rem" }}>Dataset Audit Summary</h3>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.92rem" }}>
+                <thead>
+                  <tr style={{ textAlign: "left", borderBottom: "1px solid rgba(200,164,91,0.4)" }}>
+                    <th style={{ padding: "0.5rem" }}>Dataset</th>
+                    <th style={{ padding: "0.5rem" }}>Rows</th>
+                    <th style={{ padding: "0.5rem" }}>Columns</th>
+                    <th style={{ padding: "0.5rem" }}>Missing Cells</th>
+                    <th style={{ padding: "0.5rem" }}>Duplicates</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {auditRows.map((row) => (
+                    <tr key={row.dataset} style={{ borderBottom: "1px solid rgba(148,163,184,0.2)" }}>
+                      <td style={{ padding: "0.5rem" }}><code>{row.dataset}</code></td>
+                      <td style={{ padding: "0.5rem" }}>{row.rows}</td>
+                      <td style={{ padding: "0.5rem" }}>{row.columns}</td>
+                      <td style={{ padding: "0.5rem" }}>{row.missing}</td>
+                      <td style={{ padding: "0.5rem" }}>{row.duplicates}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", paddingTop: "0.5rem" }}>
+            <a className="btn btn-gold" href={project.url} target="_blank" rel="noreferrer">
+              View Code &amp; Data on GitHub <ArrowUpRight size={16} />
+            </a>
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
+              Close Report
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Projects() {
+  const [activeReport, setActiveReport] = useState(null);
   const projects = [
     {
       name: "LIBERIA MARITIME TRADE & PUBLIC HEALTH ANALYSIS",
@@ -242,6 +345,24 @@ function Projects() {
       ],
       tech: ["Python", "pandas", "matplotlib", "Data Analysis"],
       mark: "LP",
+      report: {
+        summary:
+          "An end-to-end Python data analysis project examining Liberia's daily port activity (2019–2026) alongside World Health Organization (WHO) tuberculosis, nutrition, and general public health indicators.",
+        image: "/images/port_trade_comparison.png",
+        highlights: [
+          "Annual port calls grew from 341 in 2019 to 561 in 2026.",
+          "2027 linear-trend forecast projects continued growth (+33.15 calls/year).",
+          "Clear port specialization: Monrovia leads in imports while Buchanan leads in exports.",
+          "WHO tuberculosis analysis tracks incidence versus treatment coverage (2000–2025).",
+          "Automated pandas data-quality audit executed across all 4 raw CSV datasets.",
+        ],
+        auditRows: [
+          { dataset: "port_activity", rows: "5,832", columns: 29, missing: "0", duplicates: "0" },
+          { dataset: "tb_indicators", rows: "265", columns: 17, missing: "1,051", duplicates: "0" },
+          { dataset: "nutrition_gho", rows: "6,066", columns: 17, missing: "516", duplicates: "59" },
+          { dataset: "who_general", rows: "22,747", columns: 17, missing: "25,531", duplicates: "422" },
+        ],
+      },
     },
     {
       name: "DEYAH APP", role: "Founder / Product Developer", url: "https://deyah.app",
@@ -279,12 +400,27 @@ function Projects() {
                 <p>{project.description}</p>
                 <ul>{project.areas.map((area) => <li key={area}>{area}</li>)}</ul>
                 <div className="tech-list">{project.tech.map((tech) => <span key={tech}>{tech}</span>)}</div>
-                <a className="under-link" href={project.url} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={15} /></a>
+                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+                  {project.report && (
+                    <button
+                      type="button"
+                      className="under-link"
+                      onClick={() => setActiveReport(project)}
+                      style={{ background: "none", border: 0, padding: 0, cursor: "pointer", font: "inherit" }}
+                    >
+                      View Report <Eye size={15} />
+                    </button>
+                  )}
+                  <a className="under-link" href={project.url} target="_blank" rel="noreferrer">
+                    {project.report ? "View on GitHub" : "Visit project"} <ArrowUpRight size={15} />
+                  </a>
+                </div>
               </div>
             </article>
           ))}
         </div>
       </div>
+      <ProjectReportModal project={activeReport} onClose={() => setActiveReport(null)} />
     </section>
   );
 }
@@ -544,4 +680,5 @@ function App() {
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+
 
